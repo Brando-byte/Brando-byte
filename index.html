@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idle Business Tycoon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .businesses {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .business {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .business:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .business.can-afford {
+            border-color: #4ade80;
+        }
+
+        .business-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .business-name {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .business-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1.1em;
+        }
+
+        .business-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .info-value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .business-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .buy-btn {
+            background: #4ade80;
+            color: #000;
+        }
+
+        .buy-btn:hover:not(:disabled) {
+            background: #22c55e;
+        }
+
+        .upgrade-btn {
+            background: #fbbf24;
+            color: #000;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            background: #f59e0b;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .prestige-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #fbbf24;
+        }
+
+        .prestige-panel h2 {
+            margin-bottom: 15px;
+            color: #fbbf24;
+            text-align: center;
+        }
+
+        .prestige-info {
+            margin-bottom: 15px;
+        }
+
+        .prestige-info p {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .prestige-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #000;
+            font-size: 1.1em;
+        }
+
+        .prestige-btn:disabled {
+            background: #555;
+            color: #888;
+        }
+
+        .controls {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .controls button {
+            background: #6366f1;
+            color: #fff;
+        }
+
+        .controls button:hover {
+            background: #4f46e5;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Idle Business Tycoon 💰</h1>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Cash</div>
+                    <div class="stat-value" id="money">$0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Per Second</div>
+                    <div class="stat-value" id="income-rate">$0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Prestige Level</div>
+                    <div class="stat-value" id="prestige-level">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Multiplier</div>
+                    <div class="stat-value" id="prestige-multiplier">1x</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="businesses" id="businesses">
+                <!-- Businesses will be generated here -->
+            </div>
+
+            <div class="sidebar">
+                <div class="prestige-panel">
+                    <h2>⭐ PRESTIGE ⭐</h2>
+                    <div class="prestige-info">
+                        <p><strong>Total Earnings:</strong> <span id="total-earnings">$0</span></p>
+                        <p><strong>Prestige Points:</strong> <span id="prestige-points">0</span></p>
+                        <p><strong>Next Prestige Bonus:</strong> +<span id="next-bonus">10</span>%</p>
+                    </div>
+                    <button class="prestige-btn" id="prestige-btn" onclick="prestige()">
+                        PRESTIGE & RESET
+                    </button>
+                    <div class="prestige-info" style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                        <p>Reset all progress to gain permanent bonuses!</p>
+                        <p>Requirement: $1,000,000 total earned</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <h3 style="text-align: center; margin-bottom: 10px;">Controls</h3>
+                    <button onclick="saveGame()">💾 Save Game</button>
+                    <button onclick="loadGame()">📁 Load Game</button>
+                    <button onclick="resetGame()" style="background: #dc2626;">🔄 Reset Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            money: 0,
+            totalEarned: 0,
+            prestigeLevel: 0,
+            prestigePoints: 0,
+            businesses: []
+        };
+
+        // Business definitions
+        const businessTypes = [
+            {
+                name: "Lemonade Stand",
+                icon: "🍋",
+                basePrice: 10,
+                baseIncome: 1,
+                baseTime: 1000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Car Wash",
+                icon: "🚗",
+                basePrice: 100,
+                baseIncome: 10,
+                baseTime: 3000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Pizza Shop",
+                icon: "🍕",
+                basePrice: 1000,
+                baseIncome: 50,
+                baseTime: 5000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Movie Theater",
+                icon: "🎬",
+                basePrice: 10000,
+                baseIncome: 200,
+                baseTime: 8000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Tech Startup",
+                icon: "💻",
+                basePrice: 100000,
+                baseIncome: 1000,
+                baseTime: 10000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Oil Company",
+                icon: "⛽",
+                basePrice: 1000000,
+                baseIncome: 5000,
+                baseTime: 15000,
+                priceMultiplier: 1.15
+            },
+            {
+                name: "Space Agency",
+                icon: "🚀",
+                basePrice: 10000000,
+                baseIncome: 25000,
+                baseTime: 20000,
+                priceMultiplier: 1.15
+            }
+        ];
+
+        // Initialize game
+        function initGame() {
+            businessTypes.forEach((type, index) => {
+                gameState.businesses.push({
+                    id: index,
+                    type: type,
+                    owned: 0,
+                    level: 1,
+                    upgrades: 0,
+                    lastCollect: Date.now()
+                });
+            });
+            renderBusinesses();
+            startGameLoop();
+        }
+
+        // Calculate prestige multiplier
+        function getPrestigeMultiplier() {
+            return 1 + (gameState.prestigePoints * 0.1);
+        }
+
+        // Calculate business price
+        function getBusinessPrice(business) {
+            return Math.floor(business.type.basePrice * Math.pow(business.type.priceMultiplier, business.owned));
+        }
+
+        // Calculate upgrade price
+        function getUpgradePrice(business) {
+            return Math.floor(business.type.basePrice * 5 * Math.pow(2, business.upgrades));
+        }
+
+        // Calculate business income
+        function getBusinessIncome(business) {
+            const multiplier = getPrestigeMultiplier();
+            const upgradeMultiplier = Math.pow(2, business.upgrades);
+            return business.type.baseIncome * business.level * upgradeMultiplier * multiplier;
+        }
+
+        // Format money
+        function formatMoney(amount) {
+            if (amount >= 1e12) return "$" + (amount / 1e12).toFixed(2) + "T";
+            if (amount >= 1e9) return "$" + (amount / 1e9).toFixed(2) + "B";
+            if (amount >= 1e6) return "$" + (amount / 1e6).toFixed(2) + "M";
+            if (amount >= 1e3) return "$" + (amount / 1e3).toFixed(2) + "K";
+            return "$" + amount.toFixed(2);
+        }
+
+        // Buy business
+        function buyBusiness(businessId) {
+            const business = gameState.businesses[businessId];
+            const price = getBusinessPrice(business);
+
+            if (gameState.money >= price) {
+                gameState.money -= price;
+                business.owned++;
+                business.level = business.owned;
+                updateDisplay();
+                renderBusinesses();
+            }
+        }
+
+        // Upgrade business
+        function upgradeBusiness(businessId) {
+            const business = gameState.businesses[businessId];
+            const price = getUpgradePrice(business);
+
+            if (gameState.money >= price && business.owned > 0) {
+                gameState.money -= price;
+                business.upgrades++;
+                updateDisplay();
+                renderBusinesses();
+            }
+        }
+
+        // Collect from business
+        function collectFromBusiness(business) {
+            if (business.owned > 0) {
+                const income = getBusinessIncome(business);
+                gameState.money += income;
+                gameState.totalEarned += income;
+                business.lastCollect = Date.now();
+                updateDisplay();
+            }
+        }
+
+        // Prestige
+        function prestige() {
+            if (gameState.totalEarned >= 1000000) {
+                const newPoints = Math.floor(gameState.totalEarned / 1000000);
+                gameState.prestigePoints += newPoints;
+                gameState.prestigeLevel++;
+
+                // Reset progress
+                gameState.money = 0;
+                gameState.totalEarned = 0;
+                gameState.businesses.forEach(business => {
+                    business.owned = 0;
+                    business.level = 1;
+                    business.upgrades = 0;
+                    business.lastCollect = Date.now();
+                });
+
+                updateDisplay();
+                renderBusinesses();
+                alert(`Prestige! You gained ${newPoints} prestige points!\nYour multiplier is now ${getPrestigeMultiplier().toFixed(1)}x`);
+            }
+        }
+
+        // Render businesses
+        function renderBusinesses() {
+            const container = document.getElementById('businesses');
+            container.innerHTML = '';
+
+            gameState.businesses.forEach(business => {
+                const price = getBusinessPrice(business);
+                const upgradePrice = getUpgradePrice(business);
+                const income = getBusinessIncome(business);
+                const canAfford = gameState.money >= price;
+                const canAffordUpgrade = gameState.money >= upgradePrice && business.owned > 0;
+
+                const progressPercent = business.owned > 0 ?
+                    Math.min(100, ((Date.now() - business.lastCollect) / business.type.baseTime) * 100) : 0;
+
+                const div = document.createElement('div');
+                div.className = `business ${canAfford ? 'can-afford' : ''}`;
+                div.innerHTML = `
+                    <div class="business-header">
+                        <div class="business-name">${business.type.icon} ${business.type.name}</div>
+                        <div class="business-count">×${business.owned}</div>
+                    </div>
+                    <div class="business-info">
+                        <div class="info-item">
+                            <div class="info-label">Income/cycle</div>
+                            <div class="info-value">${formatMoney(income)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Upgrades</div>
+                            <div class="info-value">×${Math.pow(2, business.upgrades).toFixed(0)}</div>
+                        </div>
+                    </div>
+                    ${business.owned > 0 ? `
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercent}%">
+                                ${progressPercent >= 100 ? 'READY!' : Math.floor(progressPercent) + '%'}
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="business-actions">
+                        <button class="buy-btn" onclick="buyBusiness(${business.id})" ${!canAfford ? 'disabled' : ''}>
+                            Buy: ${formatMoney(price)}
+                        </button>
+                        <button class="upgrade-btn" onclick="upgradeBusiness(${business.id})" ${!canAffordUpgrade ? 'disabled' : ''}>
+                            Upgrade: ${formatMoney(upgradePrice)}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Update display
+        function updateDisplay() {
+            document.getElementById('money').textContent = formatMoney(gameState.money);
+
+            let totalIncome = 0;
+            gameState.businesses.forEach(business => {
+                if (business.owned > 0) {
+                    totalIncome += getBusinessIncome(business) / (business.type.baseTime / 1000);
+                }
+            });
+            document.getElementById('income-rate').textContent = formatMoney(totalIncome) + '/s';
+
+            document.getElementById('prestige-level').textContent = gameState.prestigeLevel;
+            document.getElementById('prestige-multiplier').textContent = getPrestigeMultiplier().toFixed(1) + 'x';
+            document.getElementById('total-earnings').textContent = formatMoney(gameState.totalEarned);
+            document.getElementById('prestige-points').textContent = gameState.prestigePoints;
+
+            const nextBonus = (gameState.prestigePoints + Math.floor(gameState.totalEarned / 1000000) + 1) * 10;
+            document.getElementById('next-bonus').textContent = nextBonus;
+
+            const prestigeBtn = document.getElementById('prestige-btn');
+            prestigeBtn.disabled = gameState.totalEarned < 1000000;
+        }
+
+        // Game loop
+        function startGameLoop() {
+            setInterval(() => {
+                // Auto-collect from businesses
+                gameState.businesses.forEach(business => {
+                    if (business.owned > 0) {
+                        const timeSinceCollect = Date.now() - business.lastCollect;
+                        if (timeSinceCollect >= business.type.baseTime) {
+                            collectFromBusiness(business);
+                        }
+                    }
+                });
+
+                updateDisplay();
+                renderBusinesses();
+            }, 100);
+        }
+
+        // Save game
+        function saveGame() {
+            localStorage.setItem('idleGameSave', JSON.stringify(gameState));
+            alert('Game saved!');
+        }
+
+        // Load game
+        function loadGame() {
+            const saved = localStorage.getItem('idleGameSave');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(gameState, loaded);
+                updateDisplay();
+                renderBusinesses();
+                alert('Game loaded!');
+            } else {
+                alert('No save found!');
+            }
+        }
+
+        // Reset game
+        function resetGame() {
+            if (confirm('Are you sure you want to completely reset the game? This will delete everything including prestige!')) {
+                localStorage.removeItem('idleGameSave');
+                location.reload();
+            }
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            initGame();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
